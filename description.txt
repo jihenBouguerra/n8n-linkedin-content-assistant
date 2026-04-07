@@ -1,0 +1,139 @@
+This project is a personal LinkedIn content assistant built on n8n. It scans AI news, picks the best stories, and uses a ghostwriter AI to turn them into ready-to-post LinkedIn drafts — complete with hashtags and a one-click posting flow. You stay in control at every step: the AI does the work, you make the decisions.
+
+---
+
+## Architecture Overview
+
+The workflow is split into 3 independent flows inside a single n8n workflow file (code.json.txt):
+
+- **Flow 1** — News scanning → AI summarization → Morning brief email (triggered manually or on a schedule)
+- **Flow 2** — Topic selection (webhook) → Article fetch → AI ghostwriting → Drafts email
+- **Flow 3** — Draft selection (webhook) → Clipboard page → LinkedIn composer
+
+---
+
+## Flow 1: Morning Brief
+
+### Step 1: Fetch the RSS Feed
+Node: `Seed URLs` → `Split Out` → `HTTP Request`
+- Fetches `https://openai.com/news/rss.xml`
+- Returns raw XML
+
+### Step 2: Parse the Feed
+Node: `Combine Text`
+- Splits the XML into individual `<item>` blocks
+- Extracts `title`, `description`, and `link` from each item (handles CDATA)
+- Strips HTML tags from descriptions
+- Truncates combined output to 12,000 characters to stay within the model's context window
+- Returns: `{ all_text_combined: "..." }`
+
+### Step 3: AI Summarization
+Node: `AI Agent - Summarize` + `OpenAI Chat Model` (gpt-4o-mini) + `Structured Output Parser`
+- Reads the combined feed text
+- Extracts the 5 most important topics
+- For each topic returns exactly 4 fields: `id`, `title`, `summary` (1 sentence), `link` (article URL)
+- Schema (Structured Output Parser) shows 5 example topics to ensure the AI always returns all 5
+
+### Step 4: Build and Send Morning Brief Email
+Node: `Build Topics Email` → `Send Topics Email` (Gmail)
+- Each of the 5 topic cards shows:
+  - **Title** (bold headline)
+  - **Summary** (one-sentence description)
+  - **"Read full article →"** link (opens the source article for reference)
+  - **"Write Posts About This →"** button (triggers Flow 2 via webhook)
+- The webhook button URL encodes: `title`, `summary`, and `link` as query parameters
+
+---
+
+## Flow 2: Ghostwriting
+
+### Step 5: Topic Selection Webhook
+Node: `Webhook` (path: `a05d4473-3d4a-40f8-9e76-08ccb00dd431`)
+- Triggered when the user clicks "Write Posts About This →" in the email
+- Receives: `query.title`, `query.summary`, `query.link`
+
+### Step 6: Fetch the Full Article
+Node: `HTTP Request - Fetch Article`
+- Fetches the full article page from `query.link`
+- `continueOnFail: true` — if the fetch fails, the flow continues with fallback data
+
+### Step 7: Extract Article Text
+Node: `Extract Article Text`
+- Strips `<script>`, `<style>`, and all HTML tags from the fetched page
+- Truncates to 6,000 characters
+- Falls back to the summary if the article text is too short or fetch failed
+- Reads `title` and `summary` from the original Webhook node
+- Returns: `{ title, summary, articleText }`
+
+### Step 8: AI Ghostwriting
+Node: `AI Agent - Ghostwriter` + `OpenAI Chat Model1` (gpt-4o-mini) + `Structured Output Parser1`
+- Receives: topic title + summary + full article text
+- Writes 3 LinkedIn posts, each with a distinct funny storyteller character:
+  1. **The Sarcastic Realist** — dry, deadpan humor, sharp insight, 3-4 sentences
+  2. **The Hype Kid** — over-the-top excitement, punchy sentences, 1-2 emojis, 3-5 sentences
+  3. **The Storyteller** — opens with a relatable scenario, warm and narrative, 4-6 sentences
+- For each post also generates 3-5 topic-specific LinkedIn hashtags
+- System message sets the overall tone: warm, funny, human — not corporate
+- Schema returns: `[{ persona, content, hashtags }]` × 3
+
+### Step 9: Build and Send Drafts Email
+Node: `Build Final Drafts Email` → `Send Final Drafts Email` (Gmail)
+- Each draft card shows:
+  - **Persona name** (e.g. "The Sarcastic Realist")
+  - **Post text** (white-space preserved)
+  - **Hashtags** in LinkedIn blue
+  - **"Use This Draft →"** button (triggers Flow 3)
+- The button URL encodes `content + "\n\n" + hashtags` together, so hashtags are included when pasted
+- Email subject: `Drafts Ready: <topic title>`
+
+---
+
+## Flow 3: Posting to LinkedIn
+
+### Step 10: Draft Selection Webhook
+Node: `Webhook - Post to LinkedIn` (path: `post-to-linkedin`)
+- Triggered when the user clicks "Use This Draft →" in the drafts email
+- Receives: `query.content` (full post text including hashtags)
+- Response mode: `responseNode` (waits for the HTML page to be built)
+
+### Step 11: Build the LinkedIn Posting Page
+Node: `Build LinkedIn Page`
+- Builds a clean HTML page served back to the browser
+- The page contains:
+  - A read-only `<textarea>` showing the full post text (with hashtags)
+  - A **"Copy & Open LinkedIn →"** button
+- On button click (`onclick` — synchronous user gesture, never blocked by browser):
+  1. `window.open("https://www.linkedin.com/feed/?shareActive=true", "_blank")` — opens LinkedIn composer (called first, synchronously, so no popup blocker)
+  2. `navigator.clipboard.writeText(text)` — copies post to clipboard (async, called after)
+  3. If clipboard fails: auto-selects the textarea text so the user can Ctrl+C manually
+
+### Step 12: Respond to Browser
+Node: `Respond to Webhook`
+- Returns the HTML page with `Content-Type: text/html; charset=utf-8`
+
+---
+
+## Technical Notes
+
+### Nodes & Models
+- **LLM**: `gpt-4o-mini` via "n8n free OpenAI API credits" credential
+- **Two separate OpenAI Chat Model nodes**: one for Summarize agent, one for Ghostwriter agent (n8n requires separate LLM nodes per agent)
+- **Two Structured Output Parsers**: one per agent
+- **Gmail credential**: `Gmail OAuth2 API` (id: MlYijHbEtcwCKybM), sends to `boujihen647@gmail.com`
+
+### Webhook URLs (production)
+- Topic selection: `https://jihenbg.app.n8n.cloud/webhook/a05d4473-3d4a-40f8-9e76-08ccb00dd431`
+- Post to LinkedIn: `https://jihenbg.app.n8n.cloud/webhook/post-to-linkedin`
+
+### Known Constraints
+- RSS feed truncated to 12,000 chars and article text to 6,000 chars to stay within gpt-4o-mini's context window
+- LinkedIn has no public URL to pre-fill post text — the clipboard + open-composer approach is the best available workaround
+- `continueOnFail: true` on the article fetch node means the ghostwriter gracefully falls back to the summary if the article can't be fetched
+
+### Possible Future Improvements
+- Add more RSS sources (Anthropic, Google DeepMind, Hugging Face, etc.)
+- Schedule Flow 1 to run automatically every morning using n8n's Schedule Trigger
+- Add a "regenerate" option to get fresh drafts without re-selecting the topic
+- Store sent drafts in a database (e.g. Airtable or Notion) to avoid reposting the same story
+- Add approval step before sending: webhook reply shows a preview instead of sending directly
+- Extend to other platforms (Twitter/X, Bluesky) with platform-specific post styles
