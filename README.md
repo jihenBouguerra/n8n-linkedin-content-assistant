@@ -1,116 +1,114 @@
-# LinkedIn Content Assistant — n8n Workflow
+# LinkedIn Content Assistant (n8n)
 
-A personal LinkedIn content assistant built on [n8n](https://n8n.io). It scans OpenAI's news feed, picks the 5 most important stories, and uses a ghostwriter AI to turn them into ready-to-post LinkedIn drafts — with one-click posting.
+This repository contains one n8n workflow export: `code.json`.
 
----
+The workflow reads OpenAI news, summarizes the top stories, generates three LinkedIn draft styles per story, then provides a one-click copy/open page for posting.
 
-## How It Works
+## Workflow Name
 
-Three independent flows run inside a single n8n workflow file (`code.json`):
+- `OpenAI News - One-Click Minimalist (Final)`
 
-```
-Flow 1: Fetch RSS → Summarize with AI → Morning email (5 topic cards)
-            ↓ (click a topic)
-Flow 2: Fetch full article → Ghostwrite 3 drafts → Drafts email
-            ↓ (click a draft)
-Flow 3: Render posting page → Copy to clipboard + open LinkedIn
-```
+## What Is In `code.json`
 
----
+Three connected flows:
 
-## Flow 1 — Morning Brief
+1. Morning Brief
+2. Topic-to-Drafts Ghostwriting
+3. Draft-to-LinkedIn Posting Page
 
-| Step | Node | What it does |
-|------|------|--------------|
-| 1 | Seed URLs → HTTP Request | Fetches `openai.com/news/rss.xml` |
-| 2 | Combine Text | Parses XML, strips HTML, truncates to 12 000 chars |
-| 3 | AI Agent - Summarize | `gpt-4o-mini` extracts the 5 most important topics |
-| 4 | Build Topics Email → Gmail | Sends styled email with **"Write Posts About This →"** buttons |
+## Flow 1: Morning Brief
 
-Each button encodes `title`, `summary`, and `link` as query params and triggers Flow 2 via webhook.
+Nodes used:
 
----
+- `When clicking 'Execute workflow'`
+- `Seed URLs`
+- `Split Out`
+- `HTTP Request`
+- `Combine Text`
+- `AI Agent - Summarize`
+- `Build Topics Email`
+- `Send Topics Email`
 
-## Flow 2 — Ghostwriting
+Behavior:
 
-| Step | Node | What it does |
-|------|------|--------------|
-| 5 | Webhook | Receives topic from email button click |
-| 6 | HTTP Request - Fetch Article | Downloads full article (fails gracefully) |
-| 7 | Extract Article Text | Strips HTML, truncates to 6 000 chars, falls back to summary |
-| 8 | AI Agent - Ghostwriter | Writes 3 LinkedIn drafts, one per persona |
-| 9 | Build Final Drafts Email → Gmail | Sends drafts with **"Use This Draft →"** buttons |
+- `Seed URLs` returns `https://openai.com/news/rss.xml`.
+- `Combine Text` parses RSS items and builds a plain-text digest.
+- Digest is trimmed to 12,000 characters.
+- `AI Agent - Summarize` uses `gpt-4o-mini` and strict structured output.
+- Output format: 5 topics with `id`, `title`, `summary`, `link`.
+- `Build Topics Email` creates a styled HTML email.
+- Each topic card includes:
+   - Article link (`Read full article ->`)
+   - Action link (`Write Posts About This ->`)
 
-### Ghostwriter Personas
+Important current detail from code:
 
-| Persona | Style |
-|---------|-------|
-| The Sarcastic Realist | Dry, deadpan, sharp insight — 3–4 sentences |
-| The Hype Kid | Over-excited, punchy, 1–2 emojis — 3–5 sentences |
-| The Storyteller | Narrative, warm, relatable opening — 4–6 sentences |
+- The action link is hardcoded to `webhook-test`:
+   - `https://jihenbg.app.n8n.cloud/webhook-test/a05d4473-3d4a-40f8-9e76-08ccb00dd431`
 
-Each draft includes 3–5 topic-specific hashtags.
+## Flow 2: Topic-to-Drafts Ghostwriting
 
----
+Nodes used:
 
-## Flow 3 — One-Click Posting
+- `Webhook` (path: `a05d4473-3d4a-40f8-9e76-08ccb00dd431`)
+- `HTTP Request - Fetch Article`
+- `Extract Article Text`
+- `AI Agent - Ghostwriter`
+- `Build Final Drafts Email`
+- `Send Final Drafts Email`
 
-| Step | Node | What it does |
-|------|------|--------------|
-| 10 | Webhook - Post to LinkedIn | Receives selected draft content |
-| 11 | Build LinkedIn Page | Renders a minimal HTML page with the post in a textarea |
-| 12 | Respond to Webhook | Serves the HTML page to the browser |
+Behavior:
 
-The **"Copy & Open LinkedIn →"** button:
-1. Opens `linkedin.com/feed/?shareActive=true` in a new tab
-2. Copies the post + hashtags to clipboard
-3. Falls back to select-all if Clipboard API is unavailable
+- Webhook receives `title`, `summary`, `link` through query params.
+- Article fetch uses `continueOnFail: true`.
+- `Extract Article Text` strips script/style/html, normalizes whitespace, and trims to 6,000 chars.
+- If article extraction fails or is too short, summary text is used as fallback context.
+- `AI Agent - Ghostwriter` uses `gpt-4o-mini` and returns exactly 3 drafts:
+   - The Sarcastic Realist
+   - The Hype Kid
+   - The Storyteller
+- Each draft includes generated hashtags.
+- Draft email includes `Use This Draft ->` links with combined `content + hashtags`.
 
----
+Important current detail from code:
 
-## Setup
+- Draft action links are hardcoded to `webhook-test`:
+   - `https://jihenbg.app.n8n.cloud/webhook-test/post-to-linkedin`
 
-### Prerequisites
+## Flow 3: Draft-to-LinkedIn Posting Page
 
-- [n8n](https://n8n.io) instance (cloud or self-hosted)
-- OpenAI API key (or n8n free credits)
-- Gmail account with OAuth2 configured in n8n
+Nodes used:
 
-### Import & Configure
+- `Webhook - Post to LinkedIn` (path: `post-to-linkedin`, response mode: `responseNode`)
+- `Post to LinkedIn`
+- `Build LinkedIn Page`
+- `Respond to Webhook`
 
-1. Import `code.json` into your n8n instance via **Workflows → Import from file**
-2. In the **Send Topics Email** and **Send Final Drafts Email** nodes, update the `sendTo` address to your own email
-3. Reconnect credentials:
-   - `OpenAI Chat Model` / `OpenAI Chat Model1` → your OpenAI credential
-   - `Send Topics Email` / `Send Final Drafts Email` → your Gmail OAuth2 credential
-4. Update the webhook base URL in **Build Topics Email** and **Build Final Drafts Email**:
-   - Replace `https://jihenbg.app.n8n.cloud/webhook/` with your own n8n instance URL
+Behavior:
 
-### Webhook URLs (update after import)
+- Receives final post text in `query.content`.
+- Builds an HTML page with a textarea preview and a `Copy & Open LinkedIn ->` button.
+- Button action in browser:
+1. Opens `https://www.linkedin.com/feed/?shareActive=true`
+2. Copies text to clipboard
+3. Falls back to text selection if clipboard fails
+- HTML response is returned via `Respond to Webhook` as `text/html; charset=utf-8`.
 
-| Flow | Path |
-|------|------|
-| Topic selection | `/webhook/a05d4473-3d4a-40f8-9e76-08ccb00dd431` |
-| Post to LinkedIn | `/webhook/post-to-linkedin` |
+## Models, Credentials, and Current Defaults
 
-> ⚠️ Use `/webhook/` (production) not `/webhook-test/` — test URLs only work while the workflow is open in the n8n editor.
+- LLM nodes: `OpenAI Chat Model` and `OpenAI Chat Model1`
+- Model: `gpt-4o-mini` on both agents
+- Gmail destination currently set to: `boujihen647@gmail.com`
+- LinkedIn OAuth credential node present: `Post to LinkedIn`
 
----
+## Import and Run
 
-## Technical Notes
+1. Import `code.json` into n8n.
+2. Reconnect OpenAI, Gmail, and LinkedIn credentials in your instance.
+3. Replace hardcoded webhook domain URLs in code nodes if you are not using `jihenbg.app.n8n.cloud`.
+4. Replace `webhook-test` URLs with production `webhook` URLs for real usage.
+5. Run the workflow and trigger Flow 1 from manual execution.
 
-- **LLM**: `gpt-4o-mini` — used for both summarization and ghostwriting
-- **Context limits**: RSS feed capped at 12 000 chars; article text at 6 000 chars
-- **No database** — fully stateless; each run is independent
-- **LinkedIn has no pre-fill URL** — clipboard + open-composer is the best available approach
-- `continueOnFail: true` on the article fetch node ensures the ghostwriter always runs even if the article is unreachable
+## Note About `webhook-test`
 
----
-
-## Possible Improvements
-
-- Add more RSS sources (Anthropic, Google DeepMind, Hugging Face, etc.)
-- Schedule Flow 1 with n8n's Schedule Trigger to run every morning automatically
-- Store sent drafts in Airtable or Notion to avoid reposting the same story
-- Add a "Regenerate" button to get fresh drafts without re-selecting the topic
-- Extend to other platforms (Twitter/X, Bluesky) with platform-specific styles
+`webhook-test` URLs only work during testing in n8n editor mode. For production behavior, use the production webhook endpoints (`/webhook/...`) and update the hardcoded links in the code nodes.
