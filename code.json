@@ -2,104 +2,27 @@
   "name": "OpenAI News - One-Click Minimalist (Final)",
   "nodes": [
     {
-      "parameters": {
-        "person": "Wi5FPXh1VO",
-        "text": "={{ $('Webhook - Post to LinkedIn').first().json.query.content }}",
-        "additionalFields": {}
-      },
-      "id": "be4f63eb-7b6d-444d-b61b-bb561f021d92",
-      "name": "Post to LinkedIn",
-      "type": "n8n-nodes-base.linkedIn",
-      "typeVersion": 1,
-      "position": [
-        28032,
-        -416
-      ],
-      "alwaysOutputData": false,
-      "executeOnce": false,
-      "retryOnFail": false,
-      "credentials": {
-        "linkedInOAuth2Api": {
-          "id": "R34jdKoxbyA7xvhO",
-          "name": "LinkedIn OAuth2 API"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "path": "post-to-linkedin",
-        "responseMode": "responseNode",
-        "options": {}
-      },
-      "id": "b4580aed-7327-44bd-8c28-ffc7413ee969",
-      "name": "Webhook - Post to LinkedIn",
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [
-        27808,
-        -408
-      ],
-      "webhookId": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f5a"
-    },
-    {
-      "parameters": {
-        "jsCode": "const postContent = $json.query.content || '';\nconst safeContent = JSON.stringify(postContent);\nconst html =\n  '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Post to LinkedIn</title></head>' +\n  '<body style=\"margin:0;font-family:sans-serif;background:#f8fafc;display:flex;justify-content:center;align-items:center;min-height:100vh;\">' +\n  '<div style=\"max-width:600px;width:100%;background:white;border-radius:12px;padding:40px;box-shadow:0 4px 24px rgba(0,0,0,0.08);text-align:center;\">' +\n  '<div style=\"width:56px;height:56px;background:#0077b5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;\">' +\n  '<span style=\"color:white;font-size:28px;font-weight:bold;\">in</span></div>' +\n  '<h2 style=\"color:#1e293b;margin:0 0 8px;\">Your post is ready!</h2>' +\n  '<p style=\"color:#64748b;font-size:14px;margin:0 0 16px;\">Click the button — LinkedIn opens and the post is copied to your clipboard.</p>' +\n  '<textarea id=\"pt\" readonly style=\"width:100%;box-sizing:border-box;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:16px;text-align:left;min-height:200px;font-family:sans-serif;font-size:14px;color:#334155;line-height:1.6;resize:vertical;margin-bottom:20px;\"></textarea>' +\n  '<button onclick=\"copyAndOpen()\" style=\"width:100%;padding:14px;background:#0077b5;color:white;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;margin-bottom:8px;\">Copy &amp; Open LinkedIn &#8594;</button>' +\n  '<p id=\"st\" style=\"color:#64748b;font-size:13px;margin:4px 0;\"></p>' +\n  '<scr' + 'ipt>' +\n  'var t=' + safeContent + ';' +\n  'document.getElementById(\"pt\").value=t;' +\n  'function copyAndOpen(){' +\n    'window.open(\"https://www.linkedin.com/feed/?shareActive=true\",\"_blank\");' +\n    'navigator.clipboard.writeText(t)' +\n    '.then(function(){document.getElementById(\"st\").textContent=\"Copied! Paste in LinkedIn with Ctrl+V.\";document.getElementById(\"st\").style.color=\"#16a34a\";})' +\n    '.catch(function(){document.getElementById(\"pt\").select();document.getElementById(\"st\").textContent=\"Select all + copy manually (Ctrl+A, Ctrl+C).\";document.getElementById(\"st\").style.color=\"#dc2626\";});' +\n  '}' +\n  '<' + '/scr' + 'ipt>' +\n  '</div></body></html>';\nreturn [{ json: { html } }];"
-      },
-      "id": "e53d336d-69b5-4dbd-bc92-87b4acbca5b2",
-      "name": "Build LinkedIn Page",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        28256,
-        -408
-      ]
-    },
-    {
-      "parameters": {
-        "respondWith": "text",
-        "responseBody": "={{ $json.html }}",
-        "options": {
-          "responseHeaders": {
-            "entries": [
-              {
-                "name": "Content-Type",
-                "value": "text/html; charset=utf-8"
-              }
-            ]
-          }
-        }
-      },
-      "id": "44acd224-872c-4409-a22c-7b6d47c3d09c",
-      "name": "Respond to Webhook",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.1,
-      "position": [
-        28480,
-        -408
-      ]
-    },
-    {
       "parameters": {},
-      "id": "80fc87f8-0fe6-4435-8097-04b0a7e8e768",
+      "id": "a4fe6ca9-83ff-4ebd-a61d-ee723fe53043",
       "name": "When clicking 'Execute workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        27808,
-        -1168
+        31200,
+        -1200
       ]
     },
     {
       "parameters": {
-        "jsCode": "return [\n  { url: 'https://openai.com/news/rss.xml' }\n];"
+        "jsCode": "return [\n  { url: 'https://openai.com/news/rss.xml' },                                                          // OpenAI official news\n  { url: 'https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml' }, // Anthropic official news\n  { url: 'https://deepmind.google/blog/rss.xml' },                                                    // Google DeepMind blog\n  { url: 'https://www.technologyreview.com/topic/artificial-intelligence/feed' },                     // MIT Technology Review AI\n  { url: 'https://www.reddit.com/r/LocalLLaMA/.rss' },                                               // local models, releases, benchmarks\n  { url: 'https://www.reddit.com/r/artificial/.rss' },                                               // general AI news\n  { url: 'https://www.reddit.com/r/MachineLearning/.rss' },                                          // research & papers\n  { url: 'https://www.reddit.com/r/ChatGPT/.rss' },                                                  // OpenAI / GPT news\n  { url: 'https://www.reddit.com/r/OpenAI/.rss' },                                                   // OpenAI announcements\n];"
       },
-      "id": "43668a04-43d2-4452-9aa7-a92591e3e990",
+      "id": "b6339b9a-968f-474c-94f9-92e84ad25c84",
       "name": "Seed URLs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        28032,
-        -1168
+        31424,
+        -1200
       ]
     },
     {
@@ -107,13 +30,13 @@
         "fieldToSplitOut": "url",
         "options": {}
       },
-      "id": "fcbe2251-efdd-4f21-b538-06b5f4ac1a58",
+      "id": "e7b42fcb-7ead-4734-97b7-c51ffadd3f1d",
       "name": "Split Out",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        28256,
-        -1168
+        31648,
+        -1200
       ]
     },
     {
@@ -121,70 +44,70 @@
         "url": "={{ $json.url }}",
         "options": {}
       },
-      "id": "70ce96b0-3605-412f-a61c-cdc11783ca13",
+      "id": "b09cd937-4513-4d31-81f6-616f195cd0d0",
       "name": "HTTP Request",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        28480,
-        -1168
+        31872,
+        -1200
       ]
     },
     {
       "parameters": {
-        "jsCode": "let combinedNews = \"\";\nfor (const item of $input.all()) {\n  const raw = typeof item.json.data === 'string' ? item.json.data : JSON.stringify(item.json);\n  const parts = raw.split('<item');\n  for (let i = 1; i < parts.length; i++) {\n    const block = parts[i];\n    const tM = block.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/);\n    const dM = block.match(/<description[^>]*>([\\s\\S]*?)<\\/description>/);\n    const lM = block.match(/<link[^>]*>([\\s\\S]*?)<\\/link>/);\n    const title = (tM ? tM[1] : '').replace('<![CDATA[','').replace(']]>','').trim();\n    const desc  = (dM ? dM[1] : '').replace('<![CDATA[','').replace(']]>','').replace(/<[^>]*>/g,'').trim();\n    const link  = (lM ? lM[1] : '').replace('<![CDATA[','').replace(']]>','').trim();\n    if (title) {\n      combinedNews += '--- NEW STORY ---\\n';\n      combinedNews += 'Title: ' + title + '\\n';\n      combinedNews += 'Description: ' + desc + '\\n';\n      combinedNews += 'Link: ' + link + '\\n\\n';\n    }\n  }\n}\ncombinedNews = combinedNews.slice(0, 12000);\nreturn [{ json: { all_text_combined: combinedNews } }];"
+        "jsCode": "let combinedNews = \"\";\nconst MAX_PER_SOURCE = 8;\nfor (const item of $input.all()) {\n  const raw = typeof item.json.data === 'string' ? item.json.data : JSON.stringify(item.json);\n  const parts = raw.split('<item');\n  let sourceCount = 0;\n  for (let i = 1; i < parts.length; i++) {\n    if (sourceCount >= MAX_PER_SOURCE) break;\n    const block = parts[i];\n    const tM = block.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/);\n    const dM = block.match(/<description[^>]*>([\\s\\S]*?)<\\/description>/);\n    const lM = block.match(/<link[^>]*>([\\s\\S]*?)<\\/link>/);\n    const title = (tM ? tM[1] : '').replace('<![CDATA[','').replace(']]>','').trim();\n    const desc  = (dM ? dM[1] : '').replace('<![CDATA[','').replace(']]>','').replace(/<[^>]*>/g,'').trim();\n    const link  = (lM ? lM[1] : '').replace('<![CDATA[','').replace(']]>','').trim();\n    if (title) {\n      sourceCount++;\n      combinedNews += '--- NEW STORY ---\\n';\n      combinedNews += 'Title: ' + title + '\\n';\n      combinedNews += 'Description: ' + desc + '\\n';\n      combinedNews += 'Link: ' + link + '\\n\\n';\n    }\n  }\n}\nreturn [{ json: { all_text_combined: combinedNews } }];"
       },
-      "id": "eaba61fe-cf5d-4668-81f1-e0004afd7e26",
+      "id": "2712e706-ff12-42ee-a8be-16256290b46e",
       "name": "Combine Text",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        28704,
-        -1168
+        32096,
+        -1200
       ]
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Role: Professional News Summarizer.\nTask: Analyze the raw news feed and identify the 5 most important topics.\nFor each topic return exactly 4 fields:\n- id: number 1 to 5\n- title: the exact article headline\n- summary: one sentence explaining why this is important\n- link: the article URL from the feed\nReturn ONLY valid JSON matching the schema. No intro, no outro, no markdown fences.\n\nData: {{ $json.all_text_combined }}",
+        "text": "=Role: Professional News Summarizer\n\nTask:\nAnalyze the provided raw news feed and identify the 5 most important and diverse topics, ensuring coverage across different sources and subject areas.\n\nInstructions:\n- Select exactly 5 articles.\n- Prioritize relevance, impact, and diversity (avoid similar topics or duplicate sources).\n- For each article, extract the exact headline and URL from the feed.\n\nOutput Requirements:\nReturn a JSON array with exactly 5 objects. Each object must contain:\n- id: integer from 1 to 5\n- title: exact article headline (no modifications)\n- summary: exactly one sentence (max 4 lines) explaining why the topic is important\n- link: the original article URL from the feed\n\nRules:\n- Do not invent or modify headlines or links.\n- Do not include duplicate or very similar topics.\n- Ensure summaries are concise and informative.\n- Output ONLY valid JSON.\n- No markdown, no explanations, no extra text.\n\nData:\n{{ $json.all_text_combined }}",
         "hasOutputParser": true,
         "options": {
           "systemMessage": "You are a helpful assistant that returns strict JSON."
         }
       },
-      "id": "a2d53d2a-548a-46b0-83d4-a19878e0c474",
+      "id": "334abf70-32b6-4bbf-9e76-a10ed29ae20a",
       "name": "AI Agent - Summarize",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        28928,
-        -1168
+        32320,
+        -1200
       ]
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"topics\": [\n    {\n      \"id\": 1,\n      \"title\": \"Article Title 1\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://openai.com/article1\"\n    },\n    {\n      \"id\": 2,\n      \"title\": \"Article Title 2\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://openai.com/article2\"\n    },\n    {\n      \"id\": 3,\n      \"title\": \"Article Title 3\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://openai.com/article3\"\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Article Title 4\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://openai.com/article4\"\n    },\n    {\n      \"id\": 5,\n      \"title\": \"Article Title 5\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://openai.com/article5\"\n    }\n  ]\n}"
+        "jsonSchemaExample": "{\n  \"topics\": [\n    {\n      \"id\": 1,\n      \"title\": \"Article Title 1\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://source-a.com/article1\"\n    },\n    {\n      \"id\": 2,\n      \"title\": \"Article Title 2\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://reddit.com/r/example/post2\"\n    },\n    {\n      \"id\": 3,\n      \"title\": \"Article Title 3\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://source-b.com/article3\"\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Article Title 4\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://source-c.com/article4\"\n    },\n    {\n      \"id\": 5,\n      \"title\": \"Article Title 5\",\n      \"summary\": \"One sentence explaining why this matters.\",\n      \"link\": \"https://reddit.com/r/other/post5\"\n    }\n  ]\n}"
       },
-      "id": "0afc0d8a-5a82-4bec-982a-50cb995875d2",
+      "id": "19e48221-fc58-435f-acd0-fd8f156495e6",
       "name": "Structured Output Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        29064,
-        -944
+        32456,
+        -976
       ]
     },
     {
       "parameters": {
-        "jsCode": "const WEBHOOK_URL = 'https://jihenbg.app.n8n.cloud/webhook-test/a05d4473-3d4a-40f8-9e76-08ccb00dd431';\nconst topics = $json.output.topics || [];\n\nconst rows = topics.map(t => {\n  const webhookLink = `${WEBHOOK_URL}?title=${encodeURIComponent(t.title)}&summary=${encodeURIComponent(t.summary)}&link=${encodeURIComponent(t.link || '')}`;\n  const articleLink = t.link || '#';\n  return `\n    <div style=\"padding: 24px; border: 1px solid #e2e8f0; margin-bottom: -1px; background: #ffffff;\">\n      <h3 style=\"margin: 0 0 8px 0; font-family: sans-serif; font-size: 17px; font-weight: 600; color: #1e293b;\">\n        ${t.title}\n      </h3>\n      <p style=\"margin: 0 0 14px 0; font-family: sans-serif; font-size: 14px; color: #64748b; line-height: 1.6;\">\n        ${t.summary}\n      </p>\n      <a href=\"${articleLink}\" target=\"_blank\" style=\"display: inline-block; margin-bottom: 12px; font-family: sans-serif; font-size: 13px; color: #3b82f6; text-decoration: underline;\">\n        Read full article →\n      </a><br>\n      <a href=\"${webhookLink}\" style=\"display: inline-block; padding: 10px 20px; background-color: #3b82f6; color: #ffffff; text-decoration: none; border-radius: 6px; font-family: sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase;\">\n        Write Posts About This →\n      </a>\n    </div>`;\n}).join('');\n\nconst html = `<div style=\"max-width: 600px; margin: 40px auto; font-family: sans-serif;\"><h1>Morning Brief: AI News</h1>${rows}</div>`;\n\nreturn [{ json: { html } }];"
+        "jsCode": "const WEBHOOK_URL = 'https://jihenbg.app.n8n.cloud/webhook-test/a05d4473-3d4a-40f8-9e76-08ccb00dd431';\nconst topics = $json.output.topics || [];\n\nconst rows = topics.map(t => {\n  const webhookLink = `${WEBHOOK_URL}?title=${encodeURIComponent(t.title)}&summary=${encodeURIComponent(t.summary)}&link=${encodeURIComponent(t.link || '')}`;\n  const articleLink = t.link || '#';\n  const isReddit = t.link && t.link.includes('reddit.com');\n  const badge = isReddit\n    ? `<span style=\"display:inline-block;margin-bottom:10px;padding:3px 10px;background:#ff4500;color:#fff;border-radius:12px;font-family:sans-serif;font-size:11px;font-weight:700;\">Reddit</span>`\n    : `<span style=\"display:inline-block;margin-bottom:10px;padding:3px 10px;background:#0ea5e9;color:#fff;border-radius:12px;font-family:sans-serif;font-size:11px;font-weight:700;\">Article</span>`;\n  return `\n    <div style=\"padding: 24px; border: 1px solid #e2e8f0; margin-bottom: -1px; background: #ffffff;\">\n      ${badge}\n      <h3 style=\"margin: 0 0 8px 0; font-family: sans-serif; font-size: 17px; font-weight: 600; color: #1e293b;\">\n        ${t.title}\n      </h3>\n      <p style=\"margin: 0 0 14px 0; font-family: sans-serif; font-size: 14px; color: #64748b; line-height: 1.6;\">\n        ${t.summary}\n      </p>\n      <a href=\"${articleLink}\" target=\"_blank\" style=\"display: inline-block; margin-bottom: 12px; font-family: sans-serif; font-size: 13px; color: #3b82f6; text-decoration: underline;\">\n        Read full article →\n      </a><br>\n      <a href=\"${webhookLink}\" style=\"display: inline-block; padding: 10px 20px; background-color: #3b82f6; color: #ffffff; text-decoration: none; border-radius: 6px; font-family: sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase;\">\n        Write Posts About This →\n      </a>\n    </div>`;\n}).join('');\n\nconst html = `<div style=\"max-width: 600px; margin: 40px auto; font-family: sans-serif;\"><h1>Morning Brief: AI News</h1>${rows}</div>`;\n\nreturn [{ json: { html } }];"
       },
-      "id": "410cef5d-3cc7-4a79-bd0d-f6bad19c8d32",
+      "id": "62b0b2aa-8fc7-4823-9d9d-9fb8a451a5d5",
       "name": "Build Topics Email",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        29280,
-        -1168
+        32672,
+        -1200
       ]
     },
     {
@@ -194,13 +117,13 @@
         "message": "={{ $json.html }}",
         "options": {}
       },
-      "id": "610d7d97-e4b9-4419-8ead-bf899be81c1a",
+      "id": "38b9a3ed-394d-4974-bc6f-992dd9638ca4",
       "name": "Send Topics Email",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        29504,
-        -1168
+        32896,
+        -1200
       ],
       "webhookId": "99d85a73-81ae-4f39-bb96-d404865b285a",
       "credentials": {
@@ -215,45 +138,45 @@
         "path": "a05d4473-3d4a-40f8-9e76-08ccb00dd431",
         "options": {}
       },
-      "id": "09d2b27d-8c0a-4914-8792-f6598a396c8c",
+      "id": "01e65d74-a181-4c5a-b765-8158ffd80f41",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        27808,
-        -736
+        31200,
+        -568
       ],
       "webhookId": "a05d4473-3d4a-40f8-9e76-08ccb00dd431"
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Topic: {{ $json.title }}\nSummary: {{ $json.summary }}\nFull Article Content: {{ $json.articleText }}\n\nWrite 3 LinkedIn posts about this topic. Each one has a different funny storyteller character:\n\n1. **The Sarcastic Realist** — Dry humor, slightly cynical but spot-on. Acts like they've seen it all. Starts with a deadpan observation, ends with a sharp insight. 3-4 sentences. No bullet points.\n\n2. **The Hype Kid** — Overly excited, uses exaggeration for comic effect. Punchy short sentences. Can use 1-2 emojis. 3-5 sentences.\n\n3. **The Storyteller** — Opens with a tiny personal-feeling story or scenario, draws the reader in, then connects it to the news. Reads like a campfire story. 4-6 sentences. Warm and human.\n\nRules for all 3: sound like a real person, not a press release. Be specific and funny.\n\nFor each post also pick 3-5 highly relevant LinkedIn hashtags (topic-specific, not generic). Put them in the hashtags field as a single string like: #AI #OpenAI #MachineLearning\n\nReturn ONLY valid JSON matching the schema with exactly 3 drafts. No intro, no outro, no markdown fences.",
+        "text": "=Topic: {{ $json.title }}\nContext: {{ $json.summary }}{{ $json.isReddit ? '' : '\\nFull Article Content:\\n' + $json.articleText }}\n\nIMPORTANT: You MUST write exactly 5 separate LinkedIn posts — one per persona below. Do not skip any.\n\n1. The Sarcastic Realist — Dry, deadpan. Starts with a blunt observation, ends with a sharp insight. Short sentences. No bullet points. 10 lines.\n\n2. The Hype Kid — Way too excited, uses exaggeration for laughs. Short punchy sentences. 1-2 emojis max. 10 lines.\n\n3. The Storyteller — Opens with a tiny relatable moment, then connects it to the topic. Feels like a story told over coffee. Warm, human. 10 lines.\n\n4. The Contrarian — Takes the hot opposite take. Challenges the obvious reaction. Provocative but makes you think. No jargon. 10 lines.\n\n5. The Philosopher — Makes it weirdly deep and existential, but in a funny way. Asks a big question, then lands somewhere surprising. 10 lines.\n\nRules for all 5:\n- Write like a real person, not a press release\n- Use simple everyday words — no jargon, no buzzwords\n- Be specific, funny, and make one clear point\n- Each post must be exactly 10 lines\n- For each post pick 3-5 relevant hashtags (put in hashtags field as: #AI #OpenAI #MachineLearning)\n\nReturn ONLY valid JSON with exactly 5 drafts matching the schema. No intro, no outro, no markdown.",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "You are a witty, funny LinkedIn ghostwriter with a sharp personality. You write posts that feel like stories told by a real human, not corporate announcements. Your tone is warm, humorous, self-aware, and occasionally provocative. You use short punchy sentences, relatable observations, and always have a clear point of view. Return strict JSON only."
+          "systemMessage": "You are a funny LinkedIn ghostwriter who writes like a real person talking to a friend. Use plain, simple words. No corporate speak, no buzzwords. Short sentences. Always return strict JSON with exactly 5 drafts — never fewer."
         }
       },
-      "id": "14d44e8f-7109-48a3-bb4b-58f8407a812c",
+      "id": "c3533f37-ba36-4af3-a72d-d34d9e3a24ad",
       "name": "AI Agent - Ghostwriter",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        28480,
-        -840
+        31872,
+        -872
       ]
     },
     {
       "parameters": {
         "jsCode": "const drafts = $json.output.drafts;\nconst POST_WEBHOOK = 'https://jihenbg.app.n8n.cloud/webhook-test/post-to-linkedin';\n\nconst sections = drafts.map(d => {\n  const fullContent = d.content + '\\n\\n' + (d.hashtags || '');\n  const postLink = `${POST_WEBHOOK}?content=${encodeURIComponent(fullContent)}`;\n  return `\n  <div style=\"padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 20px; background: white;\">\n    <h3 style=\"color: #3b82f6; margin-top: 0;\">${d.persona}</h3>\n    <p style=\"white-space: pre-wrap; color: #1e293b; line-height: 1.6; margin-bottom: 10px;\">${d.content}</p>\n    <p style=\"color: #0077b5; font-size: 13px; margin: 0 0 16px; font-weight: 500;\">${d.hashtags || ''}</p>\n    <a href=\"${postLink}\" style=\"display: inline-block; padding: 8px 16px; background: #0077b5; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;\">\n      Use This Draft →\n    </a>\n  </div>\n`;\n}).join('');\n\nreturn [{ json: { html: `<div style=\"max-width: 600px; margin: auto; font-family: sans-serif;\"><h2>Your Finished Drafts</h2><p style=\"color:#64748b;font-size:14px;\">Click a draft — post + hashtags will be copied and LinkedIn will open.</p>${sections}</div>` } }];"
       },
-      "id": "9b38038e-2d13-4cd6-9c41-0ccfb0fae1c1",
+      "id": "2c787db8-c422-4623-8de4-5d3bd4f2cc44",
       "name": "Build Final Drafts Email",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        28832,
-        -736
+        32224,
+        -768
       ]
     },
     {
@@ -263,13 +186,13 @@
         "message": "={{ $json.html }}",
         "options": {}
       },
-      "id": "6db95b93-02e5-4992-8472-63fb2a475bb1",
+      "id": "b0aa5f4b-27f7-4b5b-84a9-484303cd55ca",
       "name": "Send Final Drafts Email",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        29056,
-        -736
+        32448,
+        -768
       ],
       "webhookId": "98a04d3c-bcef-4823-bdc0-527b87fa6fd7",
       "credentials": {
@@ -290,13 +213,13 @@
         "builtInTools": {},
         "options": {}
       },
-      "id": "fa3f81f7-8327-4e7a-b36e-d817513f2344",
+      "id": "14a45b89-81c8-4e76-ac4a-aad7985ec60a",
       "name": "OpenAI Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        28936,
-        -944
+        32328,
+        -976
       ],
       "credentials": {
         "openAiApi": {
@@ -316,13 +239,13 @@
         "builtInTools": {},
         "options": {}
       },
-      "id": "1b4180b6-b75d-46ba-b54c-e5c62c3f914b",
+      "id": "330c7da1-b929-44f7-876a-5221854483c0",
       "name": "OpenAI Chat Model1",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
       "position": [
-        28488,
-        -616
+        31880,
+        -648
       ],
       "credentials": {
         "openAiApi": {
@@ -333,15 +256,15 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"drafts\": [\n    {\n      \"persona\": \"The Sarcastic Realist\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #OpenAI #Tech\"\n    },\n    {\n      \"persona\": \"The Hype Kid\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #Future #Innovation\"\n    },\n    {\n      \"persona\": \"The Storyteller\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #Storytelling #Growth\"\n    }\n  ]\n}"
+        "jsonSchemaExample": "{\n  \"drafts\": [\n    {\n      \"persona\": \"The Sarcastic Realist\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #OpenAI #Tech\"\n    },\n    {\n      \"persona\": \"The Hype Kid\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #Future #Innovation\"\n    },\n    {\n      \"persona\": \"The Storyteller\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #Storytelling #Growth\"\n    },\n    {\n      \"persona\": \"The Contrarian\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #HotTake #Tech\"\n    },\n    {\n      \"persona\": \"The Philosopher\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #DeepThoughts #Future\"\n    }\n  ]\n}"
       },
-      "id": "51bb1286-cc6f-48e8-811b-7016fa92afb6",
+      "id": "ebb0acc7-48a3-4805-a39d-3adac77a7b14",
       "name": "Structured Output Parser1",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        28616,
-        -616
+        32008,
+        -648
       ]
     },
     {
@@ -349,65 +272,166 @@
         "url": "={{ $json.query.link }}",
         "options": {}
       },
-      "id": "82ff6e8f-225c-40f3-a201-f59c2dd8ac6f",
+      "id": "d9cb8850-65b7-44fa-ba96-3aa95b49d6e2",
       "name": "HTTP Request - Fetch Article",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        28032,
-        -736
+        31424,
+        -568
       ],
       "continueOnFail": true
     },
     {
       "parameters": {
-        "jsCode": "const title   = $node[\"Webhook\"].json.query.title   || '';\nconst summary = $node[\"Webhook\"].json.query.summary || '';\nlet articleText = summary;\ntry {\n  const rawHtml = typeof $json.data === 'string' ? $json.data\n    : (typeof $json.body === 'string' ? $json.body : JSON.stringify($json));\n  const cleaned = rawHtml\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, '')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, '')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n  if (cleaned.length > 200) articleText = cleaned.slice(0, 6000);\n} catch(e) {}\nreturn [{ json: { title, summary, articleText } }];"
+        "jsCode": "const title    = $node[\"Webhook\"].json.query.title   || '';\nconst summary  = $node[\"Webhook\"].json.query.summary || '';\nconst link     = $node[\"Webhook\"].json.query.link    || '';\nconst isReddit = link.includes('reddit.com');\nlet articleText = summary;\nif (!isReddit) {\n  try {\n    const rawHtml = typeof $json.data === 'string' ? $json.data\n      : (typeof $json.body === 'string' ? $json.body : JSON.stringify($json));\n    const cleaned = rawHtml\n      .replace(/<script[\\s\\S]*?<\\/script>/gi, '')\n      .replace(/<style[\\s\\S]*?<\\/style>/gi, '')\n      .replace(/<[^>]+>/g, ' ')\n      .replace(/\\s+/g, ' ')\n      .trim();\n    if (cleaned.length > 200) articleText = cleaned.slice(0, 6000);\n  } catch(e) {}\n}\nreturn [{ json: { title, summary, articleText, isReddit } }];"
       },
-      "id": "04e387ce-1200-49de-b63d-defd466e8622",
+      "id": "298f5ab7-935f-4860-b094-5c0292607a41",
       "name": "Extract Article Text",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        28256,
-        -736
+        31648,
+        -568
+      ]
+    },
+    {
+      "parameters": {
+        "path": "post-to-linkedin",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "fd3c67e7-317f-4d75-a4ac-1bb311bcb8bc",
+      "name": "Webhook - Post to LinkedIn1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        31200,
+        -40
+      ],
+      "webhookId": "d1e2f3a4-b5c6-4d7e-8f9a-0b1c2d3e4f5a"
+    },
+    {
+      "parameters": {
+        "person": "Wi5FPXh1VO",
+        "text": "={{ $('Webhook - Post to LinkedIn1').first().json.query.content }}",
+        "additionalFields": {}
+      },
+      "id": "ae358c06-c862-45af-9ec1-2c7093736e65",
+      "name": "Post to LinkedIn1",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        31424,
+        -40
+      ],
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "R34jdKoxbyA7xvhO",
+          "name": "LinkedIn OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const postContent = $('Webhook - Post to LinkedIn1').first().json.query.content || '';\nconst safeContent = JSON.stringify(postContent);\nconst html =\n  '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Post to LinkedIn</title></head>' +\n  '<body style=\"margin:0;font-family:sans-serif;background:#f8fafc;display:flex;justify-content:center;align-items:center;min-height:100vh;\">' +\n  '<div style=\"max-width:600px;width:100%;background:white;border-radius:12px;padding:40px;box-shadow:0 4px 24px rgba(0,0,0,0.08);text-align:center;\">' +\n  '<div style=\"width:56px;height:56px;background:#0077b5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;\">' +\n  '<span style=\"color:white;font-size:28px;font-weight:bold;\">in</span></div>' +\n  '<h2 style=\"color:#1e293b;margin:0 0 8px;\">Your post is ready!</h2>' +\n  '<p style=\"color:#64748b;font-size:14px;margin:0 0 16px;\">Click the button — LinkedIn opens and the post is copied to your clipboard.</p>' +\n  '<textarea id=\"pt\" readonly style=\"width:100%;box-sizing:border-box;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:16px;text-align:left;min-height:200px;font-family:sans-serif;font-size:14px;color:#334155;line-height:1.6;resize:vertical;margin-bottom:20px;\"></textarea>' +\n  '<button onclick=\"copyAndOpen()\" style=\"width:100%;padding:14px;background:#0077b5;color:white;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;margin-bottom:8px;\">Copy &amp; Open LinkedIn &#8594;</button>' +\n  '<p id=\"st\" style=\"color:#64748b;font-size:13px;margin:4px 0;\"></p>' +\n  '<scr' + 'ipt>' +\n  'var t=' + safeContent + ';' +\n  'document.getElementById(\"pt\").value=t;' +\n  'function copyAndOpen(){' +\n    'navigator.clipboard.writeText(t).catch(function(){document.getElementById(\"pt\").select();});' +\n    'document.getElementById(\"st\").textContent=\"Copied! Taking you to LinkedIn...\";' +\n    'document.getElementById(\"st\").style.color=\"#16a34a\";' +\n    'setTimeout(function(){window.location.href=\"https://www.linkedin.com/feed/?shareActive=true\";},350);' +\n  '}' +\n  '<' + '/scr' + 'ipt>' +\n  '</div></body></html>';\nreturn [{ json: { html } }];"
+      },
+      "id": "2451fccb-c9ea-44f6-b961-f3c8ded136a2",
+      "name": "Build LinkedIn Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        31648,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "dbf60a22-f08c-481e-bca0-2260a92ecd7d",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        31872,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "==const LINES_PER_POST = 5;\n\nYou are writing for LinkedIn, but the posts should sound like real people wrote them after thinking for a minute, not like marketing copy.\n\nTopic: {{ $json.title }}\nContext: {{ $json.summary }}{{ $json.isReddit ? '' : '\\nFull Article Content:\\n' + $json.articleText }}\n\nWrite exactly 5 separate LinkedIn posts, one for each persona below. Do not skip any.\n\nGeneral rules for all 5:\n- Sound natural, casual, and human\n- Use contractions, short fragments, and occasional imperfect rhythm\n- Avoid corporate language, buzzwords, and “thought leadership” tone\n- Make each post feel like a distinct voice\n- Use concrete examples, small observations, or a tiny real-life detail when possible\n- Do not repeat the same opening style across posts\n- Do not force every post to sound polished or symmetrical\n- Keep the point simple and clear\n- Each post should be around {{LINES_PER_POST}} lines, but vary line length naturally\n- No bullet points\n- Pick 3 to 5 relevant hashtags for each post\n- Return only valid JSON with exactly 5 drafts matching the schema\n- No intro, no outro, no markdown\n\nPersona 1: The Sarcastic Realist\nDry, deadpan, lightly cynical. Starts with a blunt observation. Ends with a sharp but believable insight. Sounds like someone muttering the truth under their breath.\n\nPersona 2: The Hype Kid\nOverexcited, playful, a little ridiculous on purpose. Big energy. Short punchy lines. Max 1–2 emojis. Feels enthusiastic without sounding fake.\n\nPersona 3: The Storyteller\nStarts with a tiny everyday moment, then quietly connects it to the topic. Warm, conversational, and specific. Sounds like telling a story to a friend over coffee.\n\nPersona 4: The Contrarian\nTakes the less obvious view. Pushes back on the popular take. Confident but not arrogant. Sharp, simple, and a little surprising.\n\nPersona 5: The Philosopher\nA little weird, a little deep, but still funny and human. Asks a bigger question, then lands on something unexpectedly practical or relatable.\n\nImportant:\n- Make the posts feel like they came from different people\n- Use details that fit the topic instead of generic motivational lines\n- Avoid cliché endings like “What do you think?” unless it truly fits\n- Don’t make every post sound like a mini-essay\n- Don’t over-explain",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a funny LinkedIn ghostwriter who writes like a real person talking to a friend. Use plain, simple words. No corporate speak, no buzzwords. Short sentences. Always return strict JSON with exactly 5 drafts — never fewer."
+        }
+      },
+      "id": "4c890272-fbbd-40ac-a009-a5eb737915f7",
+      "name": "AI Agent - Ghostwriter1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        31872,
+        -464
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "4d80951c-618e-4b66-b5b5-462909138f30",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        31880,
+        -248
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "OA4RPRUcy88OgOEX",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"drafts\": [\n    {\n      \"persona\": \"The Sarcastic Realist\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #OpenAI #Tech\"\n    },\n    {\n      \"persona\": \"The Hype Kid\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #Future #Innovation\"\n    },\n    {\n      \"persona\": \"The Storyteller\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #Storytelling #Growth\"\n    },\n    {\n      \"persona\": \"The Contrarian\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #HotTake #Tech\"\n    },\n    {\n      \"persona\": \"The Philosopher\",\n      \"content\": \"Post text here.\",\n      \"hashtags\": \"#AI #DeepThoughts #Future\"\n    }\n  ]\n}"
+      },
+      "id": "201f9355-2fe6-4b30-a27e-ccfe3e2ccd22",
+      "name": "Structured Output Parser2",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        32008,
+        -248
       ]
     }
   ],
   "pinData": {},
   "connections": {
-    "Webhook - Post to LinkedIn": {
-      "main": [
-        [
-          {
-            "node": "Post to LinkedIn",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Post to LinkedIn": {
-      "main": [
-        [
-          {
-            "node": "Build LinkedIn Page",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Build LinkedIn Page": {
-      "main": [
-        [
-          {
-            "node": "Respond to Webhook",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "When clicking 'Execute workflow'": {
       "main": [
         [
@@ -580,6 +604,77 @@
             "node": "AI Agent - Ghostwriter",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "AI Agent - Ghostwriter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook - Post to LinkedIn1": {
+      "main": [
+        [
+          {
+            "node": "Post to LinkedIn1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to LinkedIn1": {
+      "main": [
+        [
+          {
+            "node": "Build LinkedIn Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build LinkedIn Page": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Ghostwriter1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent - Ghostwriter1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent - Ghostwriter1": {
+      "main": [
+        [
+          {
+            "node": "Build Final Drafts Email",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -590,7 +685,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "8ed6c15a-103e-4a4b-be06-7231c7826396",
+  "versionId": "401dea45-bf1d-49d4-947c-803dc722fafc",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "def2138e82991fce74600a950658e65e7040e51d82f657be8e6fd63a1f6b4deb"

@@ -1,15 +1,15 @@
 This is an n8n project that solves one practical use case:
 
-Turn AI news into ready-to-publish LinkedIn content with minimal manual work.
+Turn AI news from multiple sources into ready-to-publish LinkedIn content with minimal manual work.
 
 ## Use Case
 
 If you want to post consistently on LinkedIn but do not want to spend time researching and writing from scratch every day, this workflow gives you a fast pipeline:
 
-1. Collect important OpenAI news.
-2. Summarize the top stories.
-3. Generate multiple post drafts in different tones.
-4. Choose one draft and publish quickly.
+1. Collect AI news from 9 diverse sources (official blogs, journalism, Reddit communities).
+2. Summarize the top 5 stories with source diversity enforced.
+3. Generate 5 post drafts in 5 different tones for each story you pick.
+4. Choose one draft and publish with one click.
 
 Result: you keep editorial control, while n8n automates the repetitive work.
 
@@ -22,30 +22,37 @@ It combines native n8n nodes (Webhook, HTTP Request, Code, Gmail, Respond to Web
 ## Current Workflow (Verified)
 
 Flow A - Morning Brief
-- Pulls `https://openai.com/news/rss.xml`.
-- Parses feed items and extracts title, description, and link.
-- Uses AI to select top 5 stories.
-- Sends an email with story cards and a button to generate drafts.
+- Pulls 9 RSS feeds across 3 source categories:
+  - Official blogs: OpenAI, Anthropic, Google DeepMind
+  - Journalism: MIT Technology Review AI
+  - Reddit communities: r/LocalLLaMA, r/artificial, r/MachineLearning, r/ChatGPT, r/OpenAI
+- Caps each source at 8 articles to prevent any one feed from dominating.
+- Uses AI to select the 5 most important and diverse stories.
+- Each story card in the email shows a source badge: orange Reddit or blue Article.
+- Each card includes a Read full article link and a Write Posts About This button.
 
 Flow B - Draft Generation
-- Triggered by topic-selection webhook.
-- Fetches article content (with graceful fallback if fetch fails).
-- Generates 3 LinkedIn drafts with different personas:
+- Triggered by clicking a topic button in the morning email.
+- Detects automatically whether the source is Reddit or a real article.
+- For non-Reddit sources: fetches and parses the full article text (up to 6,000 chars).
+- For Reddit sources: uses the summary only (Reddit blocks HTML scraping).
+- Generates exactly 5 LinkedIn drafts, each 10 lines, in 5 distinct voices:
   - The Sarcastic Realist
   - The Hype Kid
   - The Storyteller
-- Sends an email with one-click draft selection buttons.
+  - The Contrarian
+  - The Philosopher
+- Each draft includes topic-specific hashtags.
+- Sends an email with all 5 drafts and a Use This Draft button per draft.
 
 Flow C - Posting Helper
-- Triggered by draft-selection webhook.
-- Returns an HTML page with the final text.
-- Button copies text to clipboard and opens LinkedIn composer.
+- Triggered by clicking a draft button in the drafts email.
+- Returns an HTML page with the final post text in a textarea.
+- Button copies text to clipboard and opens the LinkedIn composer.
 
 ## Current Status
 
 - Workflow name: `OpenAI News - One-Click Minimalist (Final)`
-- Workflow id: `Bfe8lynaZdCSriW7`
-- Workflow active: `false`
 - Model: `gpt-4o-mini` (both AI steps)
 - Current send-to email: `boujihen647@gmail.com`
 
@@ -75,5 +82,7 @@ Acceptance criteria:
 
 Constraints to keep:
 - Preserve the 3-flow architecture.
-- Keep persona-based drafting.
+- Keep the 5-persona drafting system.
+- Keep the Reddit vs Article detection logic.
 - Keep fallback behavior when article fetch fails.
+- Keep the per-source article cap to maintain source diversity.
